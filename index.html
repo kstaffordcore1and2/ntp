@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operation: Chronos Sync | NTP Training</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'army-green': '#4B5320',
+                        'army-light': '#687045',
+                        'army-dark': '#2A3010',
+                        'sand': '#E3DAC9',
+                        'sand-dark': '#C2B280',
+                        'plastic-highlight': 'rgba(255,255,255,0.15)',
+                        'plastic-shadow': 'rgba(0,0,0,0.25)',
+                    },
+                    fontFamily: {
+                        'stencil': ['"Black Ops One"', 'cursive'],
+                        'mono': ['"Courier Prime"', 'monospace'],
+                    },
+                    boxShadow: {
+                        'plastic': 'inset 2px 2px 0px rgba(255,255,255,0.2), inset -2px -2px 0px rgba(0,0,0,0.3), 4px 4px 0px rgba(0,0,0,0.2)',
+                        'plastic-pressed': 'inset 2px 2px 5px rgba(0,0,0,0.4), inset -1px -1px 0px rgba(255,255,255,0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #E3DAC9;
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20 L40 40' stroke='%23C2B280' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+        }
+        
+        .plastic-base {
+            background-color: #4B5320;
+            border-radius: 50% 50% 5px 5px; 
+            height: 12px;
+            width: 100%;
+            margin-top: auto;
+            box-shadow: 0 4px 2px rgba(0,0,0,0.3);
+        }
+
+        .army-card {
+            background-color: #F0EAD6;
+            border: 2px solid #4B5320;
+            position: relative;
+        }
+
+        .army-card::after {
+            content: 'TOP SECRET';
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            color: rgba(200, 0, 0, 0.2);
+            font-family: 'Black Ops One';
+            font-size: 4rem;
+            transform: rotate(-15deg);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .folder-tab {
+            width: 150px;
+            height: 30px;
+            background-color: #F0EAD6;
+            border-top: 2px solid #4B5320;
+            border-left: 2px solid #4B5320;
+            border-right: 2px solid #4B5320;
+            border-radius: 10px 10px 0 0;
+            margin-bottom: -2px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Draggable Styles */
+        .draggable {
+            cursor: grab;
+            transition: transform 0.1s;
+        }
+        .draggable:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+        }
+        .drop-zone {
+            transition: all 0.3s;
+        }
+        .drop-zone.drag-over {
+            background-color: rgba(75, 83, 32, 0.2);
+            border-style: solid;
+        }
+
+        .crt-text {
+            color: #33ff00;
+            text-shadow: 0 0 5px #33ff00;
+            font-family: 'Courier Prime', monospace;
+        }
+
+        /* Drill 3 Button Styles */
+        .rank-btn {
+            transition: all 0.1s;
+        }
+        .rank-btn:active {
+            transform: translateY(4px);
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.4);
+        }
+    </style>
+</head>
+<body class="text-army-dark font-mono min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="bg-army-green text-sand p-6 shadow-xl border-b-4 border-army-dark sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div>
+                <h1 class="font-stencil text-3xl md:text-5xl tracking-widest uppercase drop-shadow-md">Operation: Chronos</h1>
+                <p class="text-sm md:text-base opacity-90 tracking-widest">NTP Field Manual & Training Module</p>
+            </div>
+            <div class="hidden md:block">
+                <div class="w-16 h-16 rounded-full bg-sand-dark flex items-center justify-center border-4 border-sand shadow-plastic">
+                    <span class="font-stencil text-army-green text-2xl">HQ</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4 space-y-12 mt-8">
+
+        <!-- SECTION 1: THE INTEL (The "Why") -->
+        <section>
+            <div class="folder-tab ml-4 px-4 py-1 font-stencil text-army-green">CASE FILE #NTP-1</div>
+            <div class="army-card p-8 shadow-lg z-0 relative overflow-hidden">
+                <h2 class="font-stencil text-3xl text-army-green mb-4 border-b-2 border-army-green pb-2">Mission Briefing: The "Time Crime"</h2>
+                
+                <div class="relative z-10 grid md:grid-cols-2 gap-8 items-center">
+                    <div class="space-y-4">
+                        <p class="text-lg leading-relaxed">
+                            <strong class="text-red-700 bg-red-100 px-1">THE PROBLEM:</strong> 
+                            Imagine a heist at the Mess Hall. Military Police interview three witnesses, but their watches are messed up:
+                        </p>
+                        <ul class="list-none space-y-2 bg-white/50 p-4 border border-army-light text-sm">
+                            <li><span class="font-bold">PVT JOHNSON (Fast Watch):</span> "Suspect entered at 1400 hours."</li>
+                            <li><span class="font-bold">SGT MILLER (Slow Watch):</span> "Suspect left at 1358 hours."</li>
+                            <li><span class="font-bold">CPL SMITH (Broken Watch):</span> "Getaway Jeep started at 1415 hours."</li>
+                        </ul>
+                        <p class="text-lg leading-relaxed">
+                            According to the logs, the suspect left <strong>before</strong> he entered. The evidence is garbage. The case is cold.
+                        </p>
+                    </div>
+                    
+                    <div class="bg-black p-4 border-4 border-gray-600 rounded-lg shadow-inner">
+                        <div class="crt-text text-sm">
+                            > SYSTEM LOG CORRUPTION DETECTED<br>
+                            > ------------------------------<br>
+                            > [ERROR] FW_LOG: Attack Started @ 14:05<br>
+                            > [ERROR] SRV_LOG: File Access @ 14:00<br>
+                            > [CRITICAL] TIMELINE INVALID<br>
+                            > EVIDENCE INADMISSIBLE<br>
+                            > <span class="animate-pulse">INITIATE NTP SYNC...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 bg-army-green text-sand p-4 rounded shadow-plastic">
+                    <p class="font-bold text-center">Without NTP (Network Time Protocol), the network has no shared reality. Logs don't match, backups fail, and security locks jam.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: THE CHAIN OF COMMAND (The "How") -->
+        <section>
+            <div class="folder-tab ml-4 px-4 py-1 font-stencil text-army-green">STRATUM PROTOCOL</div>
+            <div class="army-card p-8 shadow-lg relative">
+                <h2 class="font-stencil text-3xl text-army-green mb-4 border-b-2 border-army-green pb-2">The Chain of Command</h2>
+                
+                <p class="mb-6 z-10 relative">
+                    We can't all ask the Atomic Clock for the time at once. It would crash. instead, we use a rank system called <strong>STRATUM</strong>. 
+                    The lower the number, the higher the rank (and accuracy).
+                </p>
+
+                <div class="grid md:grid-cols-4 gap-4 text-center z-10 relative">
+                    <!-- Stratum 0 -->
+                    <div class="bg-army-light text-sand p-4 rounded shadow-plastic flex flex-col items-center">
+                        <div class="font-stencil text-4xl mb-2">0</div>
+                        <h3 class="font-bold border-b border-sand mb-2 w-full">The General</h3>
+                        <p class="text-xs">Atomic Clocks, GPS, Radio Hardware.</p>
+                        <p class="text-xs mt-2 italic text-yellow-200">"The Source of Truth"</p>
+                    </div>
+
+                    <!-- Stratum 1 -->
+                    <div class="bg-army-light text-sand p-4 rounded shadow-plastic flex flex-col items-center opacity-90">
+                        <div class="font-stencil text-4xl mb-2">1</div>
+                        <h3 class="font-bold border-b border-sand mb-2 w-full">The Colonel</h3>
+                        <p class="text-xs">Primary Servers physically plugged into Stratum 0.</p>
+                        <p class="text-xs mt-2 italic text-yellow-200">"Direct Line to HQ"</p>
+                    </div>
+
+                    <!-- Stratum 2 -->
+                    <div class="bg-army-light text-sand p-4 rounded shadow-plastic flex flex-col items-center opacity-80">
+                        <div class="font-stencil text-4xl mb-2">2</div>
+                        <h3 class="font-bold border-b border-sand mb-2 w-full">The Captain</h3>
+                        <p class="text-xs">Internal Servers (e.g., Domain Controllers) syncing via network.</p>
+                        <p class="text-xs mt-2 italic text-yellow-200">"Follows Orders"</p>
+                    </div>
+
+                    <!-- Stratum 3 -->
+                    <div class="bg-army-light text-sand p-4 rounded shadow-plastic flex flex-col items-center opacity-70">
+                        <div class="font-stencil text-4xl mb-2">3+</div>
+                        <h3 class="font-bold border-b border-sand mb-2 w-full">The Soldier</h3>
+                        <p class="text-xs">End devices: Laptops, Workstations, Printers.</p>
+                        <p class="text-xs mt-2 italic text-yellow-200">"The Front Line"</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: TRAINING GROUNDS -->
+        <section id="training-ground">
+            <h2 class="font-stencil text-4xl text-army-dark text-center mb-8 drop-shadow-md">/// TRAINING GROUND ///</h2>
+
+            <!-- DRILL 1: HIERARCHY BUILDER -->
+            <div class="bg-white p-6 rounded-lg shadow-xl border-4 border-army-green mb-12">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-stencil text-2xl text-army-green">DRILL 1: Assemble the Chain</h3>
+                    <span id="drill-1-status" class="text-sm font-bold bg-gray-200 px-2 py-1 rounded text-gray-600">STATUS: PENDING</span>
+                </div>
+                <p class="mb-6 text-sm">Drag the assets from the supply crate on the left into the correct rank on the right.</p>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Supply Crate -->
+                    <div class="bg-sand-dark p-4 rounded border-2 border-dashed border-army-dark min-h-[300px]">
+                        <h4 class="font-stencil text-center mb-4 text-army-dark opacity-50">SUPPLY CRATE</h4>
+                        <div class="grid grid-cols-2 gap-4" id="supply-crate">
+                            <!-- Draggables -->
+                            <div draggable="true" class="draggable bg-army-green p-2 rounded shadow-plastic text-sand text-center text-xs w-full" id="item-server" data-type="stratum-1">
+                                <div class="text-2xl mb-1">🖥️</div>
+                                <strong>Primary Server</strong><br>(Direct Connect)
+                            </div>
+                            <div draggable="true" class="draggable bg-army-green p-2 rounded shadow-plastic text-sand text-center text-xs w-full" id="item-gps" data-type="stratum-0">
+                                <div class="text-2xl mb-1">🛰️</div>
+                                <strong>GPS Receiver</strong><br>(Hardware)
+                            </div>
+                            <div draggable="true" class="draggable bg-army-green p-2 rounded shadow-plastic text-sand text-center text-xs w-full" id="item-laptop" data-type="stratum-3">
+                                <div class="text-2xl mb-1">💻</div>
+                                <strong>Laptop</strong><br>(End User)
+                            </div>
+                            <div draggable="true" class="draggable bg-army-green p-2 rounded shadow-plastic text-sand text-center text-xs w-full" id="item-dc" data-type="stratum-2">
+                                <div class="text-2xl mb-1">🗄️</div>
+                                <strong>Domain Controller</strong><br>(Network Sync)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Drop Zones -->
+                    <div class="space-y-2">
+                        <!-- S0 Zone -->
+                        <div class="drop-zone border-2 border-army-light bg-gray-100 p-2 rounded flex items-center justify-between min-h-[60px]" data-rank="stratum-0">
+                            <span class="font-stencil text-gray-400 text-xl px-4">STRATUM 0</span>
+                            <div class="target-area flex-grow h-full flex items-center justify-center text-xs text-gray-400 border-l border-gray-300 ml-4">Drop Hardware Here</div>
+                        </div>
+                        <!-- S1 Zone -->
+                        <div class="drop-zone border-2 border-army-light bg-gray-100 p-2 rounded flex items-center justify-between min-h-[60px]" data-rank="stratum-1">
+                            <span class="font-stencil text-gray-400 text-xl px-4">STRATUM 1</span>
+                            <div class="target-area flex-grow h-full flex items-center justify-center text-xs text-gray-400 border-l border-gray-300 ml-4">Drop Primary Server Here</div>
+                        </div>
+                        <!-- S2 Zone -->
+                        <div class="drop-zone border-2 border-army-light bg-gray-100 p-2 rounded flex items-center justify-between min-h-[60px]" data-rank="stratum-2">
+                            <span class="font-stencil text-gray-400 text-xl px-4">STRATUM 2</span>
+                            <div class="target-area flex-grow h-full flex items-center justify-center text-xs text-gray-400 border-l border-gray-300 ml-4">Drop Secondary Server Here</div>
+                        </div>
+                        <!-- S3 Zone -->
+                        <div class="drop-zone border-2 border-army-light bg-gray-100 p-2 rounded flex items-center justify-between min-h-[60px]" data-rank="stratum-3">
+                            <span class="font-stencil text-gray-400 text-xl px-4">STRATUM 3</span>
+                            <div class="target-area flex-grow h-full flex items-center justify-center text-xs text-gray-400 border-l border-gray-300 ml-4">Drop End Device Here</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DRILL 2: LOG SYNC INVESTIGATION -->
+            <div class="bg-black p-6 rounded-lg shadow-xl border-4 border-gray-600 relative overflow-hidden mb-12">
+                <div class="absolute top-0 left-0 w-full h-1 bg-green-500 opacity-50"></div>
+                
+                <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4">
+                    <h3 class="font-stencil text-2xl text-green-500">DRILL 2: Live Operation</h3>
+                    <button id="ntp-btn" class="bg-red-600 hover:bg-red-500 text-white font-stencil px-6 py-2 rounded shadow-plastic active:shadow-plastic-pressed transition-all">
+                        ACTIVATE NTP SYNC
+                    </button>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- The Situation -->
+                    <div class="text-green-400 text-sm font-mono space-y-4">
+                        <p>> INTELLIGENCE REPORT:</p>
+                        <p>> A security breach occurred. Logs are scrambled due to clock drift.</p>
+                        <p>> MISSION: 1. Sync the clocks. 2. Identify the FIRST event.</p>
+                        <div id="investigation-feedback" class="h-8 text-yellow-400 font-bold"></div>
+                    </div>
+
+                    <!-- The Logs -->
+                    <div class="space-y-3" id="log-container">
+                        <!-- Log 1 -->
+                        <div class="log-entry bg-gray-900 border border-green-900 p-3 flex justify-between items-center cursor-pointer hover:bg-gray-800 transition-colors" onclick="selectLog(1)">
+                            <span class="text-green-500 font-bold text-xs">SRV-01 [Fast +15m]</span>
+                            <span class="text-gray-300 text-sm">USER_LOGIN "ADMIN"</span>
+                            <span class="time-display font-mono text-red-500" data-wrong="14:15:00" data-right="14:00:00">14:15:00</span>
+                        </div>
+                        <!-- Log 2 -->
+                        <div class="log-entry bg-gray-900 border border-green-900 p-3 flex justify-between items-center cursor-pointer hover:bg-gray-800 transition-colors" onclick="selectLog(2)">
+                            <span class="text-green-500 font-bold text-xs">FW-R1 [Slow -10m]</span>
+                            <span class="text-gray-300 text-sm">PORT_22_OPENED</span>
+                            <span class="time-display font-mono text-red-500" data-wrong="13:48:00" data-right="13:58:00">13:48:00</span>
+                        </div>
+                        <!-- Log 3 -->
+                        <div class="log-entry bg-gray-900 border border-green-900 p-3 flex justify-between items-center cursor-pointer hover:bg-gray-800 transition-colors" onclick="selectLog(3)">
+                            <span class="text-green-500 font-bold text-xs">SW-02 [Correct]</span>
+                            <span class="text-gray-300 text-sm">DATA_EXFIL_START</span>
+                            <span class="time-display font-mono text-red-500" data-wrong="14:02:00" data-right="14:02:00">14:02:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DRILL 3: FIELD IDENTIFICATION (NEW) -->
+            <div class="bg-sand-dark p-6 rounded-lg shadow-xl border-4 border-army-dark relative">
+                <div class="absolute -top-5 left-8 bg-army-green text-sand font-stencil px-4 py-1 rounded shadow-plastic rotate-2">DRILL 3: FIELD IDENTIFICATION</div>
+                
+                <p class="mt-4 mb-6 text-army-dark font-bold text-center">Classify the asset description into the correct Stratum Rank.</p>
+
+                <div class="bg-white p-6 rounded shadow-inner mb-6 min-h-[120px] flex items-center justify-center text-center">
+                    <div id="drill3-question" class="text-xl font-bold text-army-dark">Awaiting Orders...</div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2 md:gap-4 mb-4">
+                    <button onclick="checkDrill3(0)" class="rank-btn bg-army-green text-sand font-stencil py-3 rounded shadow-plastic hover:bg-army-light">RANK 0</button>
+                    <button onclick="checkDrill3(1)" class="rank-btn bg-army-green text-sand font-stencil py-3 rounded shadow-plastic hover:bg-army-light">RANK 1</button>
+                    <button onclick="checkDrill3(2)" class="rank-btn bg-army-green text-sand font-stencil py-3 rounded shadow-plastic hover:bg-army-light">RANK 2</button>
+                    <button onclick="checkDrill3(3)" class="rank-btn bg-army-green text-sand font-stencil py-3 rounded shadow-plastic hover:bg-army-light">RANK 3+</button>
+                </div>
+
+                <div id="drill3-feedback" class="text-center font-bold text-army-dark min-h-[24px]"></div>
+                
+                <div class="text-center mt-4">
+                     <button onclick="nextDrill3()" id="drill3-next-btn" class="hidden bg-yellow-600 text-white font-stencil px-8 py-2 rounded shadow-plastic hover:bg-yellow-500">NEXT SCENARIO >></button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="bg-army-dark text-sand-dark text-center p-8 mt-12 font-mono text-xs">
+        <p>CLASSIFIED TRAINING MATERIAL // DO NOT DISTRIBUTE</p>
+        <p class="mt-2 opacity-50">Stratum 16 = Unsynchronized (AWOL)</p>
+    </footer>
+
+    <!-- LOGIC SCRIPT -->
+    <script>
+        // --- DRAG AND DROP LOGIC (Drill 1) ---
+        const draggables = document.querySelectorAll('.draggable');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        let correctPlacements = 0;
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                draggable.classList.add('opacity-50');
+                draggable.dataset.dragging = 'true';
+            });
+
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('opacity-50');
+                delete draggable.dataset.dragging;
+            });
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault(); // Enable drop
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                
+                const draggingItem = document.querySelector('[data-dragging="true"]');
+                const requiredType = zone.dataset.rank;
+                const itemType = draggingItem.dataset.type;
+
+                // Check correctness
+                if (requiredType === itemType) {
+                    // Success Drop
+                    const targetArea = zone.querySelector('.target-area');
+                    targetArea.innerHTML = '';
+                    targetArea.appendChild(draggingItem);
+                    
+                    // Style update for success
+                    zone.classList.remove('bg-gray-100', 'border-army-light');
+                    zone.classList.add('bg-green-100', 'border-green-600');
+                    draggingItem.classList.remove('w-full'); // Adjust size inside container
+                    draggingItem.setAttribute('draggable', 'false'); // Lock it
+                    draggingItem.classList.add('cursor-default');
+                    
+                    correctPlacements++;
+                    checkDrillCompletion();
+                } else {
+                    // Fail visual feedback (Shake)
+                    zone.classList.add('bg-red-100');
+                    setTimeout(() => zone.classList.remove('bg-red-100'), 500);
+                }
+            });
+        });
+
+        function checkDrillCompletion() {
+            if (correctPlacements === 4) {
+                const status = document.getElementById('drill-1-status');
+                status.textContent = "STATUS: MISSION ACCOMPLISHED";
+                status.classList.remove('bg-gray-200', 'text-gray-600');
+                status.classList.add('bg-green-500', 'text-white');
+            }
+        }
+
+        // --- LOG SYNC LOGIC (Drill 2) ---
+        let isSynced = false;
+        const ntpBtn = document.getElementById('ntp-btn');
+        const feedback = document.getElementById('investigation-feedback');
+        const timeDisplays = document.querySelectorAll('.time-display');
+
+        ntpBtn.addEventListener('click', () => {
+            if (isSynced) return;
+            
+            ntpBtn.textContent = "SYNCING...";
+            ntpBtn.classList.add('animate-pulse');
+
+            // Simulate Network Delay
+            setTimeout(() => {
+                timeDisplays.forEach(display => {
+                    display.textContent = display.dataset.right;
+                    display.classList.remove('text-red-500');
+                    display.classList.add('text-green-400');
+                });
+                
+                ntpBtn.textContent = "SYNC ACTIVE";
+                ntpBtn.classList.remove('bg-red-600', 'hover:bg-red-500', 'animate-pulse');
+                ntpBtn.classList.add('bg-green-700', 'cursor-default');
+                isSynced = true;
+                
+                feedback.textContent = "> CLOCKS ALIGNED. IDENTIFY THE FIRST EVENT IN THE CHAIN.";
+            }, 1500);
+        });
+
+        function selectLog(id) {
+            if (!isSynced) {
+                feedback.textContent = "> ERROR: CANNOT ANALYZE UNSYNCHRONIZED LOGS.";
+                return;
+            }
+
+            // Correct order in time:
+            // 1. Port Opened (13:58) - ID 2
+            // 2. User Login (14:00) - ID 1
+            // 3. Exfil (14:02) - ID 3
+            
+            if (id === 2) {
+                feedback.textContent = "> CORRECT! The Port Opened at 13:58, BEFORE the login.";
+                feedback.classList.remove('text-yellow-400');
+                feedback.classList.add('text-green-400');
+                
+                // Highlight the winning row
+                const row = document.querySelector(`[onclick="selectLog(2)"]`);
+                row.classList.remove('bg-gray-900');
+                row.classList.add('bg-green-900');
+            } else {
+                feedback.textContent = "> INCORRECT. Look at the timestamps again.";
+                feedback.classList.add('text-red-400');
+            }
+        }
+
+        // --- DRILL 3: SCENARIO LOGIC ---
+        const drill3Scenarios = [
+            { text: "A Cesium Atomic Clock located at the Naval Observatory.", rank: 0, reason: "Correct! Physical hardware that creates time is Stratum 0." },
+            { text: "The Company Payroll Server that syncs to a Public NTP Server.", rank: 2, reason: "Correct! It syncs to a Stratum 1 (Public Server), making it Stratum 2." },
+            { text: "Private Martinez's rugged laptop connected to the base Wi-Fi.", rank: 3, reason: "Correct! End-user devices are typically Stratum 3 or lower." },
+            { text: "A GPS Satellite orbiting the Earth.", rank: 0, reason: "Affirmative! GPS satellites contain atomic clocks. Stratum 0." },
+            { text: "A Primary Server physically plugged into a GPS Receiver.", rank: 1, reason: "Good work. If it touches the hardware directly, it's Stratum 1." }
+        ];
+
+        let currentDrill3Index = 0;
+        const drill3QuestionEl = document.getElementById('drill3-question');
+        const drill3FeedbackEl = document.getElementById('drill3-feedback');
+        const drill3NextBtn = document.getElementById('drill3-next-btn');
+        let drill3Answered = false;
+
+        function loadDrill3() {
+            if (currentDrill3Index < drill3Scenarios.length) {
+                drill3QuestionEl.textContent = drill3Scenarios[currentDrill3Index].text;
+                drill3FeedbackEl.textContent = "";
+                drill3FeedbackEl.className = "text-center font-bold text-army-dark min-h-[24px]";
+                drill3NextBtn.classList.add('hidden');
+                drill3Answered = false;
+            } else {
+                drill3QuestionEl.textContent = "ALL SCENARIOS COMPLETE. DISMISSED!";
+                drill3FeedbackEl.textContent = "Outstanding Performance.";
+                drill3NextBtn.classList.add('hidden');
+            }
+        }
+
+        function checkDrill3(selectedRank) {
+            if (drill3Answered) return;
+
+            const scenario = drill3Scenarios[currentDrill3Index];
+            const isCorrect = (selectedRank === 3 && scenario.rank >= 3) || (selectedRank === scenario.rank);
+
+            if (isCorrect) {
+                drill3FeedbackEl.textContent = scenario.reason;
+                drill3FeedbackEl.classList.add('text-green-800');
+                drill3Answered = true;
+                drill3NextBtn.classList.remove('hidden');
+            } else {
+                drill3FeedbackEl.textContent = "NEGATIVE. Re-assess the Chain of Command.";
+                drill3FeedbackEl.classList.add('text-red-800');
+                setTimeout(() => {
+                     if(!drill3Answered) drill3FeedbackEl.textContent = "";
+                }, 1500);
+            }
+        }
+
+        function nextDrill3() {
+            currentDrill3Index++;
+            loadDrill3();
+        }
+
+        // Init Drill 3
+        loadDrill3();
+
+    </script>
+</body>
